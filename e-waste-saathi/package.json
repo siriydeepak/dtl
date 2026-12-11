@@ -1,0 +1,29 @@
+{
+  "name": "e-waste-saathi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "E-Waste Saathi — Responsible Electronics Disposal & Circular Living Mobile PWA with SQLite Backend",
+  "scripts": {
+    "dev": "node server/dev.js",
+    "server": "node server/index.js",
+    "client": "vite",
+    "build": "vite build",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "lucide-react": "^0.511.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "vite": "^6.3.5"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.40.0"
+  }
+}
