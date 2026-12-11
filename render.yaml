@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: e-waste-saathi
+    runtime: docker
+    rootDir: e-waste-saathi
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SAATHI_ENCRYPTION_KEY
+        generateValue: true

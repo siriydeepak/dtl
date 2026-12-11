@@ -1,4 +1,30 @@
 const TOKEN_KEY = 'saathi_token';
+const API_BASE_KEY = 'saathi_api_base';
+const DEFAULT_CLOUD_API = import.meta.env.VITE_API_BASE_URL || 'https://e-waste-saathi.onrender.com';
+
+export function isNativeApp() {
+  return (
+    typeof window !== 'undefined' &&
+    Boolean(window.Capacitor?.isNativePlatform?.() || window.location.protocol === 'capacitor:')
+  );
+}
+
+export function getApiBase() {
+  try {
+    const saved = localStorage.getItem(API_BASE_KEY);
+    if (saved) return saved.replace(/\/+$/, '');
+  } catch {}
+  if (isNativeApp()) return DEFAULT_CLOUD_API;
+  return '';
+}
+
+export function setApiBase(url) {
+  try {
+    const clean = String(url || '').trim().replace(/\/+$/, '');
+    if (clean) localStorage.setItem(API_BASE_KEY, clean);
+    else localStorage.removeItem(API_BASE_KEY);
+  } catch {}
+}
 
 export function getToken() {
   try {
@@ -23,7 +49,8 @@ async function request(path, options = {}) {
   };
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`/api${path}`, {
+  const base = getApiBase();
+  const res = await fetch(`${base}/api${path}`, {
     ...options,
     headers,
   });
@@ -37,6 +64,7 @@ async function request(path, options = {}) {
 
 export const api = {
   health: () => request('/health'),
+  networkInfo: () => request('/network-info'),
   demoLogin: (role = 'user') =>
     request('/auth/demo', { method: 'POST', body: JSON.stringify({ role }) }),
   login: (payload) => request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),

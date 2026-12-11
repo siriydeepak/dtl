@@ -3,6 +3,7 @@ import cors from 'cors';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import https from 'node:https';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -126,6 +127,26 @@ app.get('/api/health', (_req, res) => {
     passwordHashing: 'scrypt',
     rbac: true,
     timestamp: new Date().toISOString(),
+  });
+});
+
+app.get('/api/network-info', (req, res) => {
+  const port = Number(process.env.PORT || 3001);
+  const nets = os.networkInterfaces();
+  const urls = [];
+  for (const list of Object.values(nets)) {
+    for (const info of list || []) {
+      if (info.family === 'IPv4' && !info.internal) {
+        urls.push(`http://${info.address}:${port}`);
+      }
+    }
+  }
+  const hostHeader = req.get('host');
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+  res.json({
+    currentUrl: hostHeader ? `${proto}://${hostHeader}` : `http://localhost:${port}`,
+    lanUrls: urls,
+    apkReleaseUrl: 'https://github.com/siriydeepak/dtl/releases/latest',
   });
 });
 

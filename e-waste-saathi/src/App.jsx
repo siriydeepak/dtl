@@ -30,7 +30,24 @@ export default function App() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showAiModal, setShowAiModal] = useState(false);
   const [activeQrHandover, setActiveQrHandover] = useState(null);
+  const [installPrompt, setInstallPrompt] = useState(null);
   const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    const handler = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  async function handleInstallApp() {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === 'accepted') setInstallPrompt(null);
+  }
 
   const showToast = useCallback((msg) => {
     setToast(msg);
@@ -234,6 +251,8 @@ export default function App() {
             onLogout={handleLogout}
             onRefresh={loadUserData}
             onToast={showToast}
+            installPrompt={installPrompt}
+            onInstallApp={handleInstallApp}
           />
         )}
       </main>

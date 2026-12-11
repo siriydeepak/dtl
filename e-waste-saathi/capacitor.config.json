@@ -3,6 +3,10 @@
   "appName": "E-Waste Saathi",
   "webDir": "dist",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
   }
 }

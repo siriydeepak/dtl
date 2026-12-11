@@ -4,13 +4,16 @@ import {
   Building2,
   CheckCircle2,
   Database,
+  Download,
   Lock,
   LogOut,
   Save,
   ShieldCheck,
+  Smartphone,
   UserCheck,
 } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, getApiBase, isNativeApp, setApiBase } from '../lib/api';
+import QrCodeSvg from '../components/QrCodeSvg';
 
 export default function ProfilePage({
   user,
@@ -20,6 +23,8 @@ export default function ProfilePage({
   onLogout,
   onRefresh,
   onToast,
+  installPrompt,
+  onInstallApp,
 }) {
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
@@ -28,8 +33,14 @@ export default function ProfilePage({
 
   const [partnerQueue, setPartnerQueue] = useState([]);
   const [loadingPartner, setLoadingPartner] = useState(false);
+  const [netInfo, setNetInfo] = useState(null);
+  const [serverUrl, setServerUrl] = useState(getApiBase());
 
   const isPartner = user && (user.role === 'ngo' || user.role === 'recycler' || user.role === 'admin');
+
+  useEffect(() => {
+    api.networkInfo().then(setNetInfo).catch(() => {});
+  }, []);
 
   useEffect(() => {
     setName(user?.name || '');
@@ -230,6 +241,70 @@ export default function ProfilePage({
         <button type="button" className="secondary sm" onClick={onOpenShield}>
           <ShieldCheck size={14} /> Open Privacy Control Centre
         </button>
+      </div>
+
+      <div className="panel">
+        <div className="row" style={{ marginBottom: 6 }}>
+          <h3 style={{ margin: 0 }}>
+            <Smartphone size={15} style={{ verticalAlign: 'text-bottom', marginRight: 5, color: '#286b4c' }} />
+            Install & Run on Phone
+          </h3>
+          <span className="pill">{isNativeApp() ? 'Android APK' : 'PWA + APK'}</span>
+        </div>
+
+        {installPrompt && (
+          <button type="button" className="full" onClick={onInstallApp} style={{ marginBottom: 10 }}>
+            <Download size={15} /> Install App to Phone Home Screen
+          </button>
+        )}
+
+        {netInfo?.lanUrls?.[0] && !isNativeApp() && (
+          <div className="row" style={{ alignItems: 'center', marginBottom: 10 }}>
+            <div style={{ flexShrink: 0 }}>
+              <QrCodeSvg value={netInfo.lanUrls[0]} size={82} title="Scan to open on phone" />
+            </div>
+            <div style={{ flex: 1 }}>
+              <strong style={{ fontSize: 13 }}>Scan with Phone Camera (Same Wi-Fi)</strong>
+              <small style={{ display: 'block', wordBreak: 'break-all', marginTop: 3 }}>
+                {netInfo.lanUrls[0]}
+              </small>
+              <small>Then tap &ldquo;Add to Home screen&rdquo; or &ldquo;Install App&rdquo;.</small>
+            </div>
+          </div>
+        )}
+
+        <a
+          className="link-inline"
+          href="https://github.com/siriydeepak/dtl/releases/latest"
+          target="_blank"
+          rel="noreferrer"
+          style={{ marginBottom: 10 }}
+        >
+          <Download size={14} /> Download Android APK (GitHub Releases)
+        </a>
+
+        <label className="field-label" style={{ marginTop: 8 }}>
+          Backend API Server URL (for Android APK)
+        </label>
+        <div className="row" style={{ gap: 8 }}>
+          <input
+            value={serverUrl}
+            onChange={(e) => setServerUrl(e.target.value)}
+            placeholder="https://e-waste-saathi.onrender.com"
+            style={{ margin: 0, flex: 1 }}
+          />
+          <button
+            type="button"
+            className="secondary sm"
+            onClick={() => {
+              setApiBase(serverUrl);
+              onToast('Server URL saved! Reloading...');
+              onRefresh();
+            }}
+          >
+            Save
+          </button>
+        </div>
       </div>
 
       <div className="panel">
